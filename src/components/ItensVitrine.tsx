@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import type { Item } from "./Comodos";
 import { API_URL } from "../api";
@@ -26,17 +25,17 @@ export function ItensVitrine({ comodo, busca = "" }: ItensVitrineProps) {
   const [nome, setNome] = useState("");
   const [parentesco, setParentesco] = useState("");
   const [email, setEmail] = useState("");
-  const [mostrarCancelar, setMostrarCancelar] = useState(false);
+  const [acao, setAcao] = useState<"cancelar" | "comprei" | null>(null);
   const [emailCancelar, setEmailCancelar] = useState("");
 
   function buscarItens() {
-   fetch(`${API_URL}/itens/${comodo}`)
+    fetch(`${API_URL}/itens/${comodo}`)
       .then((res) => res.json())
       .then((data) => setItens(data));
   }
 
   useEffect(() => {
-   fetch(`${API_URL}/itens/${comodo}`)
+    fetch(`${API_URL}/itens/${comodo}`)
       .then((res) => res.json())
       .then((data) => setItens(data));
   }, [comodo]);
@@ -55,7 +54,7 @@ export function ItensVitrine({ comodo, busca = "" }: ItensVitrineProps) {
     setNome("");
     setParentesco("");
     setEmail("");
-    setMostrarCancelar(false);
+    setAcao(null);
     setEmailCancelar("");
   }
   async function confirmarReserva() {
@@ -93,6 +92,25 @@ export function ItensVitrine({ comodo, busca = "" }: ItensVitrineProps) {
     if (!res.ok) {
       const data = await res.json();
       alert(data.erro || "Não foi possível cancelar");
+      return;
+    }
+
+    setSelecionado(null);
+    buscarItens();
+  }
+
+  async function jaComprei() {
+    if (!selecionado) return;
+
+    const res = await fetch(`${API_URL}/itens/${selecionado.id}/comprei`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ contato_email: emailCancelar }),
+    });
+
+    if (!res.ok) {
+      const data = await res.json();
+      alert(data.erro || "Não foi possível confirmar a compra");
       return;
     }
 
@@ -165,13 +183,21 @@ export function ItensVitrine({ comodo, busca = "" }: ItensVitrineProps) {
             </p>
 
             <div className="item-detalhe__acoes">
-              {selecionado.status === "reservado" && !mostrarCancelar && (
-                <button
-                  className="item-detalhe__btn item-detalhe__btn--reservar"
-                  onClick={() => setMostrarCancelar(true)}
-                >
-                  Cancelar reserva
-                </button>
+              {selecionado.status === "reservado" && !acao && (
+                <>
+                  <button
+                    className="item-detalhe__btn item-detalhe__btn--reservar"
+                    onClick={() => setAcao("comprei")}
+                  >
+                    Já comprei
+                  </button>
+                  <button
+                    className="item-detalhe__btn item-detalhe__btn--reservar"
+                    onClick={() => setAcao("cancelar")}
+                  >
+                    Cancelar reserva
+                  </button>
+                </>
               )}
 
               <a
@@ -196,15 +222,19 @@ export function ItensVitrine({ comodo, busca = "" }: ItensVitrineProps) {
               )}
             </div>
 
-            {mostrarCancelar && (
+            {acao && (
               <div className="form-reserva">
                 <input
                   placeholder="E-mail usado na reserva"
                   value={emailCancelar}
                   onChange={(e) => setEmailCancelar(e.target.value)}
                 />
-                <button onClick={cancelarReserva}>
-                  Confirmar cancelamento
+                <button
+                  onClick={acao === "comprei" ? jaComprei : cancelarReserva}
+                >
+                  {acao === "comprei"
+                    ? "Confirmar compra"
+                    : "Confirmar cancelamento"}
                 </button>
               </div>
             )}
