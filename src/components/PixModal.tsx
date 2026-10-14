@@ -5,7 +5,7 @@ type PixModalProps = {
   onFechar: () => void;
 };
 
-const CHAVE = "Matheusverdan07@gmail.com";
+const CHAVE = "17720747720";
 
  export function PixModal({ aberto, onFechar }: PixModalProps) {
   const [copiado, setCopiado] = useState(false);
@@ -50,7 +50,7 @@ const CHAVE = "Matheusverdan07@gmail.com";
         </p>
         <hr />
         <p>
-          Banco: <b>Santander</b>
+          Banco: <b>NUBANK</b>
         </p>
         <span className={`pix-modal__feedback ${copiado ? "visivel" : ""}`}>
           Chave copiada!
